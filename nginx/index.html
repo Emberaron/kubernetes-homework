@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Kubernetes homework</title>
+</head>
+<body>
+  <h1>Kubernetes homework</h1>
+  <p>
+    <button onclick="call('/api/message')">Get backend message</button>
+    <button onclick="call('/api/info')">Get backend info</button>
+    <button onclick="call('/api/compute?seconds=5')">Run CPU-intensive calculation</button>
+  </p>
+  <pre id="output"></pre>
+  <script>
+    async function call(path) {
+      const output = document.getElementById('output');
+      output.textContent = 'Loading ' + path + ' ...';
+      try {
+        const response = await fetch(path);
+        output.textContent = JSON.stringify(await response.json(), null, 2);
+      } catch (error) {
+        output.textContent = 'Error: ' + error;
+      }
+    }
+  </script>
+</body>
+</html>

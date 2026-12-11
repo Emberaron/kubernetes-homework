@@ -1,0 +1,56 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: hc1kdw
+data:
+  nginx.conf: |
+    server {
+        listen 80;
+        server_name _;
+    
+        location / {
+            root /usr/share/nginx/html;
+            index index.html;
+        }
+    
+        location /api/ {
+            proxy_pass http://python-backend:8230;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_read_timeout 30s;
+        }
+    
+        location = /health {
+            proxy_pass http://python-backend:8230;
+        }
+    }
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="utf-8">
+      <title>Kubernetes homework</title>
+    </head>
+    <body>
+      <h1>Kubernetes homework</h1>
+      <p>
+        <button onclick="call('/api/message')">Get backend message</button>
+        <button onclick="call('/api/info')">Get backend info</button>
+        <button onclick="call('/api/compute?seconds=5')">Run CPU-intensive calculation</button>
+      </p>
+      <pre id="output"></pre>
+      <script>
+        async function call(path) {
+          const output = document.getElementById('output');
+          output.textContent = 'Loading ' + path + ' ...';
+          try {
+            const response = await fetch(path);
+            output.textContent = JSON.stringify(await response.json(), null, 2);
+          } catch (error) {
+            output.textContent = 'Error: ' + error;
+          }
+        }
+      </script>
+    </body>
+    </html>
