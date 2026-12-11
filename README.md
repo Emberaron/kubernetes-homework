@@ -901,6 +901,8 @@ $ curl -s http://10.254.0.88:30973/api/message
 | 15 | Upgrade using Helm | Revision 2, new configuration in the running Pod | Section 9, E |
 | 16 | Uninstall using Helm | The release and its resources are removed | Section 9, F |
 
+Screenshots of the most important results are in section 10.4.
+
 ### 10.1 Frontend and backend API
 
 ```
@@ -1123,3 +1125,45 @@ $ curl -s http://10.254.0.88:30973/api/message
 ```
 
 Kubernetes created a new ReplicaSet and replaced the Pods one by one: a new Pod was started, and an old Pod was only terminated after the new one became ready. All 40 requests sent during the rollout returned HTTP 200, and for a few seconds the answers came from both versions.
+
+### 10.4 Screenshots
+
+The screenshots were taken in a second run on the Helm-deployed application (2026-12-11, 16:36 to 16:48), so the Pod names differ from the outputs above. The browser reached the frontend NodePort through an SSH tunnel (`localhost:30973`). The terminal images show the output of commands that were run live on the cluster, rendered as images.
+
+**The working Nginx frontend**
+
+![Frontend page served by Nginx](screenshots/01-frontend.png)
+
+**Successful communication with the Python backend** (after clicking "Get backend message" and "Run CPU-intensive calculation")
+
+![Backend message shown on the frontend](screenshots/02-backend-message.png)
+
+![Result of the CPU-intensive calculation shown on the frontend](screenshots/05-backend-compute.png)
+
+**Two different Python backend hostnames** (two clicks on "Get backend info")
+
+![Backend info answered by the first Pod](screenshots/03-backend-info-1.png)
+
+![Backend info answered by another Pod](screenshots/04-backend-info-2.png)
+
+**CPU consumption during load generation** (initial load-generator values, five backend replicas)
+
+![kubectl get hpa and kubectl top pods under load](screenshots/06-cpu-under-load.png)
+
+**HPA scaling from two to five replicas** (after the installation, under the initial load-generator values)
+
+![HPA scaling up from two to five replicas](screenshots/07-hpa-scale-up.png)
+
+**HPA scaling back to two replicas** (after the load generator was stopped by scaling its Deployment to zero)
+
+![HPA scaling down from five to two replicas](screenshots/08-hpa-scale-down.png)
+
+**Successful Helm installation**
+
+![Helm installation with deploy.sh](screenshots/09-helm-install.png)
+
+**Successful Helm upgrade** (request interval changed from 1 to 10 seconds in `values.yaml`)
+
+![Helm upgrade with deploy.sh](screenshots/10-helm-upgrade.png)
+
+After the last screenshot the original `values.yaml` was restored with another `./deploy.sh` (revision 3).
